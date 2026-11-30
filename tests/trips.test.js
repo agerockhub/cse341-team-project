@@ -123,6 +123,23 @@ describe('GET /api/trips filters and search', () => {
         expect(response.body.pagination.hasNextPage).toBe(true);
     });
 
+    test('the last page returns fewer results than the requested limit', async () => {
+        const response = await request(app)
+            .get('/api/trips')
+            .query({ season: 'autumn', limit: 2, page: 2 });
+
+        expect(response.status).toBe(200);
+        expect(response.body.data).toHaveLength(1);
+        expect(response.body.pagination).toEqual({
+            page: 2,
+            limit: 2,
+            totalItems: 3,
+            totalPages: 2,
+            hasNextPage: false,
+            hasPreviousPage: true
+        });
+    });
+
     test('no matches returns 200 with an empty array', async () => {
         const { response } = await idsFor({ q: 'zzzzzz' });
 
