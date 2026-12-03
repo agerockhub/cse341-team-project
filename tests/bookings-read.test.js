@@ -164,4 +164,18 @@ describe('Bookings API Read Tests', () => {
         expect(response.status).toBe(200);
         expect(response.body).toEqual([]);
     });
+
+    test('A customer cannot retrieve all bookings', async () => {
+        const customer = await loginAs(CUSTOMER_A);
+
+        const response = await customer.get('/api/bookings');
+
+        expect(response.status).toBe(403);
+    });
+
+    test('An unauthenticated visitor cannot retrieve their bookings', async () => {
+        const response = await request(app).get('/api/bookings/me');
+
+        expect(response.status).toBe(401);
+    });
 });
